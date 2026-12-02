@@ -1,0 +1,26 @@
+name: Live-site wrapper checks
+on:
+  push:
+    paths: ['mobile-wrapper/**', 'static/community/native-wrapper/**', '.github/workflows/live-wrapper.yml']
+  pull_request:
+    paths: ['mobile-wrapper/**', 'static/community/native-wrapper/**', '.github/workflows/live-wrapper.yml']
+permissions:
+  contents: read
+jobs:
+  bridge:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile-wrapper
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: mobile-wrapper/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - run: git diff --exit-code -- ../static/community/native-wrapper/bridge.js
+      - run: npx cap sync

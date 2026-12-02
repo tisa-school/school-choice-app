@@ -11,3 +11,19 @@ test-db.sqlite3*
 .vercel/
 .env.*
 !.env.example
+
+# Capacitor tooling and private signing/service configuration
+mobile-wrapper/node_modules/
+mobile-wrapper/mobile-shell/
+mobile-wrapper/android/.gradle/
+mobile-wrapper/android/local.properties
+mobile-wrapper/android/**/build/
+mobile-wrapper/ios/**/build/
+mobile-wrapper/ios/**/xcuserdata/
+mobile-wrapper/release/
+**/google-services.json
+**/GoogleService-Info.plist
+*.keystore
+*.jks
+*.p8
+*.mobileprovision

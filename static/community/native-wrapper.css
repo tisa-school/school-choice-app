@@ -1,0 +1,5 @@
+/* Native-only padding. A normal browser never receives this class. */
+html.is-native body{padding-block-start:env(safe-area-inset-top);padding-block-end:env(safe-area-inset-bottom);padding-inline-start:env(safe-area-inset-left);padding-inline-end:env(safe-area-inset-right)}
+html.is-native .topbar{top:env(safe-area-inset-top)}
+html.is-native .sidebar{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+html.is-native .bottom-nav{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
