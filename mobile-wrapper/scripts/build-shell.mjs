@@ -5,3 +5,8 @@ const css=`:root{font-family:system-ui,sans-serif;background:#F8F5FF;color:#1B0A
 const js=`'use strict';const target='https://school-choice-app-hrvb.vercel.app/';document.getElementById('retry').addEventListener('click',()=>{const status=document.getElementById('status');if(!navigator.onLine){status.textContent='Still offline. Turn on Wi-Fi or mobile data, then try again.';return;}status.textContent='Reconnecting…';location.replace(target);});`;
 for(const name of ['index.html','offline.html'])await fs.writeFile(new URL(name,dir),html);
 await fs.writeFile(new URL('offline.css',dir),css);await fs.writeFile(new URL('offline.js',dir),js);
+
+// Keep the committed browser bundle byte-stable after a clean build.
+const bridge=new URL('../../static/community/native-wrapper/bridge.js',import.meta.url);
+const source=await fs.readFile(bridge,'utf8');
+if(!source.endsWith('\n'))await fs.writeFile(bridge,source+'\n');
