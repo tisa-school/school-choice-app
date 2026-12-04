@@ -5,9 +5,9 @@ from pathlib import Path
 from django.utils import translation
 ROOT=Path(__file__).resolve().parent.parent/'content'
 ACTIVE_LOCALES={
-'en':('English','en','en-GB'),'zh-CN':('中文（普通话）','zh-hans','zh-CN'),'hi':('हिन्दी','hi','hi-IN'),'es':('Español','es','es-ES'),'ar':('العربية','ar','ar'),'fr':('Français','fr','fr-FR'),'bn':('বাংলা','bn','bn-BD'),'pt-PT':('Português (Portugal)','pt','pt-PT'),'ru':('Русский','ru','ru-RU'),'ur':('اردو','ur','ur-PK'),'tr':('Türkçe','tr','tr-TR')}
+'en':('English','en','en-GB'),'zh-CN':('中文（普通话）','zh-hans','zh-CN'),'hi':('हिन्दी','hi','hi-IN'),'es':('Español','es','es-ES'),'ar':('العربية','ar','ar'),'fr':('Français','fr','fr-FR'),'bn':('বাংলা','bn','bn-BD'),'pt-PT':('Português (Portugal)','pt','pt-PT'),'ru':('Русский','ru','ru-RU'),'ur':('اردو','ur','ur-PK'),'tr':('Türkçe','tr','tr-TR'),'de':('Deutsch','de','de-DE'),'it':('Italiano','it','it-IT')}
 REQUESTED_LOCALES=[]
-ALIASES={'hi-IN':'hi','es-ES':'es','es-MX':'es','pt':'pt-PT','zh':'zh-CN','zh-hans':'zh-CN'}
+ALIASES={'hi-IN':'hi','es-ES':'es','es-MX':'es','pt':'pt-PT','zh':'zh-CN','zh-hans':'zh-CN','de-DE':'de','de-AT':'de','de-CH':'de','it-IT':'it','it-CH':'it'}
 
 @lru_cache(maxsize=32)
 def catalog(locale):

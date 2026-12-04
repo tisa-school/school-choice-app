@@ -10,6 +10,10 @@ The public website uses the homepage, navigation and styling selected from commi
 
 See [implementation evidence, limitations and safe deployment steps](docs/PLATFORM_V2_RELEASE.md) for the five-section discovery platform, private family calendar, four-school comparison, consolidated product tour and scoped administrator workspace. New research targets remain unpublished until checked against official sources.
 
+## Interface languages
+
+German (Deutsch) and Italian (Italiano) are available in the existing language picker. See [language behaviour and verification](docs/GERMAN_ITALIAN.md).
+
 ## Vercel + GitHub
 
 See [the deployment guide](docs/VERCEL.md) for the `tisa9` team. PostgreSQL persistence, private database-backed images, static assets, production migrations, and GitHub checks are configured. Connecting the GitHub App and supplying production service credentials in Vercel are separate from this local setup.
