@@ -33,6 +33,8 @@ document.addEventListener('submit',async event=>{
   image.src=result.url+'?v='+Date.now();image.alt=result.description;
   photo={url:result.url,description:result.description};form.querySelector('[data-delete-portrait]').hidden=false;
   }
+  const saved=form.querySelector('[data-portrait-saved]');
+  if(saved){saved.hidden=Boolean(result.deleted);if(!result.deleted){saved.querySelector('[data-portrait-visibility]').textContent=result.visibility_label;saved.querySelector('[data-portrait-manage]').href=result.manage_url;}}
   document.dispatchEvent(new CustomEvent('tkzone:saved',{detail:result.save_receipt}));
   status.textContent=result.message;form.reset();
   const label=form.querySelector('[data-inline-photo-label]');

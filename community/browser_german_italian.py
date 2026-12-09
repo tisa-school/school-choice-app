@@ -7,7 +7,7 @@ from django.test import override_settings
 from django.utils import timezone
 from playwright.sync_api import sync_playwright, expect
 
-from .localization import catalog
+from .localization import ACTIVE_LOCALES, catalog
 from .models import Event, School, SchoolProfile
 
 
@@ -47,7 +47,7 @@ class GermanItalianBrowserTests(StaticLiveServerTestCase):
                     page.goto(self.live_server_url + '/discover/activities/?q=painting&price=free&language=en')
                     picker = page.locator('#interface-language')
                     picker.select_option(locale)
-                    page.get_by_role('button', name=catalog('en')['Apply language'], exact=True).click()
+                    page.wait_for_url('**/*lang=' + locale + '*')
                     page.wait_for_load_state('load')
                     expect(page.locator('html')).to_have_attribute('lang', locale)
                     expect(page.get_by_label(catalog(locale)['Search activities'], exact=True)).to_have_value('painting')
@@ -83,7 +83,7 @@ class GermanItalianBrowserTests(StaticLiveServerTestCase):
                     self.assertFalse(page.evaluate('document.documentElement.scrollWidth > innerWidth'))
                     page.screenshot(path=f'/tmp/tkzone-{locale}-home-desktop.png', full_page=True)
                     page.locator('#interface-language').select_option('en')
-                    page.get_by_role('button', name=catalog(locale)['Apply language'], exact=True).click()
+                    page.wait_for_url('**/*lang=en*')
                     page.wait_for_load_state('load')
                     expect(page.locator('html')).to_have_attribute('lang', 'en')
                     context.close()
@@ -110,8 +110,31 @@ class GermanItalianBrowserTests(StaticLiveServerTestCase):
                     }''')
                     expect(page.locator('#language-dynamic-check')).to_have_text(catalog(locale)['Save changes'])
                     expect(page.locator('#language-user-check')).to_have_text('Home')
-                    page.get_by_role('link', name=catalog(locale)['Activities'], exact=True).first.click()
-                    expect(page.locator('html')).to_have_attribute('lang', locale)
+                    next_locale = 'it' if locale == 'de' else 'de'
+                    page.locator('#language').select_option(next_locale)
+                    page.wait_for_url('**/*lang=' + next_locale + '*')
+                    page.wait_for_load_state('load')
+                    expect(page.locator('html')).to_have_attribute('lang', next_locale)
+                    expect(page.get_by_role('button', name=catalog(next_locale)['✦ Ask TK'], exact=True)).to_be_visible()
+                    self.assertEqual(page.evaluate('window.TKZoneI18n.locale'), 'it-IT' if next_locale == 'it' else 'de-DE')
+                    page.get_by_role('link', name=catalog(next_locale)['Activities'], exact=True).first.click()
+                    expect(page.locator('html')).to_have_attribute('lang', next_locale)
                     expect(page.locator('#activity-result-count')).to_have_text('1')
+                    context.close()
+            browser.close()
+
+    def test_public_page_headings_for_every_language_on_mobile(self):
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox'])
+            for locale in ACTIVE_LOCALES:
+                with self.subTest(locale=locale):
+                    context = browser.new_context(viewport={'width': 390, 'height': 844})
+                    context.route('**/*', lambda route: route.continue_() if route.request.url.startswith(self.live_server_url) else route.abort())
+                    page = context.new_page()
+                    for path, key in [('/', 'Big discoveries for little explorers.'), ('/discover/activities/', 'Make room for a little adventure.'), ('/schools/', 'A place to learn. A place to belong.'), ('/saved/', 'Saved')]:
+                        page.goto(self.live_server_url + path + '?lang=' + locale)
+                        expect(page.locator('html')).to_have_attribute('lang', locale)
+                        expect(page.locator('h1')).to_have_text(catalog(locale)[key])
+                        self.assertFalse(page.evaluate('document.documentElement.scrollWidth > innerWidth + 1'), (locale, path))
                     context.close()
             browser.close()

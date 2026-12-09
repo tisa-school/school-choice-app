@@ -81,3 +81,27 @@ class InlinePortraitTests(TestCase):
         for _ in range(2):
             response=self.client.post('/team/portraits/lead/',{'action':'delete'})
             self.assertRedirects(response,'/about/#our-team')
+
+    @override_settings(STORAGES={'default': {'BACKEND': 'community.storage.DatabasePrivateStorage'}, 'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'}})
+    def test_daniel_saved_photo_is_restored_for_new_admin_session_with_sharing_link(self):
+        from django.test import Client
+        from .storage import DatabasePrivateStorage
+        self.client.force_login(self.staff)
+        result=self.upload('student-3').json()
+        photo=TeamPhoto.objects.get(name='Daniel Vinnikov')
+        self.assertEqual(result['manage_url'],f'/team/photos/{photo.pk}/edit/')
+        self.assertEqual(result['visibility_label'],'Administrators only')
+        stored=DatabasePrivateStorage().open(photo.image.name).read()
+        self.assertTrue(stored.startswith(b'\xff\xd8'))
+        fresh=Client();fresh.force_login(self.staff)
+        for path in ['/about/','/demo/about/']:
+            response=fresh.get(path)
+            self.assertContains(response,result['url'])
+            self.assertContains(response,result['manage_url'])
+            self.assertContains(response,'Saved photo')
+        self.assertEqual(b''.join(fresh.get(result['url']).streaming_content),stored)
+        self.assertEqual(TeamPhoto.objects.count(),1)
+        self.client.logout()
+        self.assertNotContains(self.client.get('/about/'),result['url'])
+        self.assertNotContains(self.client.get('/about/'),result['manage_url'])
+        self.assertEqual(self.client.get(result['url']).status_code,404)

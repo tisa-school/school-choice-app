@@ -14,6 +14,10 @@ def catalog(locale):
     if locale not in ACTIVE_LOCALES:locale='en'
     return json.loads((ROOT/'locales'/f'{locale}.json').read_text())
 
+@lru_cache(maxsize=32)
+def translated_values(locale):
+    return frozenset(catalog(locale).values())
+
 def active_locale():
     language=translation.get_language() or 'en'
     return next((locale for locale,config in ACTIVE_LOCALES.items() if config[1]==language),'en')
@@ -30,8 +34,10 @@ def patterns():
     return result
 
 def text(value,locale=None):
-    value=str(value);dictionary=catalog(locale or active_locale())
+    value=str(value);locale=locale or active_locale();dictionary=catalog(locale)
     if value in dictionary:return dictionary[value]
+    # Already-localized sentences must not be reinterpreted as dynamic English.
+    if value in translated_values(locale):return value
     if value.startswith('Organizer application '):
         suffix=value[len('Organizer application '):]
         if suffix in ['approved','declined']:return dictionary.get('Organizer application','Organizer application')+' '+dictionary.get(suffix.title(),suffix.title())

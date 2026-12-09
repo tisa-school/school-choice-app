@@ -296,6 +296,6 @@ def team_inline_upload(request,person_id):
     receipt=record_saved_change(request,message)
     if ajax:
         from django.urls import reverse
-        return JsonResponse({'message':message,'url':reverse('protected_photo',args=['team',photo.pk]),'description':photo.description,'save_receipt':receipt_payload(receipt)})
+        return JsonResponse({'message':message,'url':reverse('protected_photo',args=['team',photo.pk]),'description':photo.description,'manage_url':reverse('team_photo_edit',args=[photo.pk]),'visibility_label':text(photo.get_visibility_display()),'save_receipt':receipt_payload(receipt)})
     messages.success(request,message)
     return redirect('/about/#our-team')

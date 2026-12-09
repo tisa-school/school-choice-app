@@ -164,3 +164,23 @@ class GermanItalianTests(TestCase):
             response = self.client.get('/about/', {'lang': locale})
             self.assertEqual(response['Content-Language'], locale)
             self.assertEqual(self.client.get('/schools/')['Content-Language'], locale)
+
+    def test_new_public_homepage_copy_is_translated_in_every_non_english_language(self):
+        keys = [
+            'Big discoveries for little explorers.',
+            'Discover children’s activities and find schools for your family in Lisbon.',
+            'Find schools', 'Explore their interests', 'Find their next adventure',
+            'Choose an age group and an interest. We’ll show the activities that fit your filters.',
+            'A school that fits your family', 'Explore schools',
+            'Find activities by age, interest, location and schedule.',
+            'View up to three school profiles side by side, with missing information clearly shown.',
+            'Keep activities and schools in separate lists, on your device or in your account.',
+        ]
+        for locale in ACTIVE_LOCALES:
+            if locale == 'en':
+                continue
+            response = self.client.get('/', {'lang': locale})
+            for key in keys:
+                with self.subTest(locale=locale, key=key):
+                    self.assertNotEqual(catalog(locale)[key], key)
+                    self.assertContains(response, catalog(locale)[key])
